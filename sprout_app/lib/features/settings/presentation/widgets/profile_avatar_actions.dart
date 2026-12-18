@@ -1,6 +1,4 @@
-
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -32,17 +30,16 @@ Future<void> showProfileAvatarActions(
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
               title: const Text(AppStrings.choosePhoto),
-              onTap: () => Navigator.pop(
-                sheetContext,
-                _AvatarSheetAction.choosePhoto,
-              ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text(AppStrings.takePhoto),
               onTap: () =>
-                  Navigator.pop(sheetContext, _AvatarSheetAction.takePhoto),
+                  Navigator.pop(sheetContext, _AvatarSheetAction.choosePhoto),
             ),
+            if (!kIsWeb)
+              ListTile(
+                leading: const Icon(Icons.photo_camera_outlined),
+                title: const Text(AppStrings.takePhoto),
+                onTap: () =>
+                    Navigator.pop(sheetContext, _AvatarSheetAction.takePhoto),
+              ),
             if (hasPhoto)
               ListTile(
                 leading: Icon(
@@ -55,10 +52,8 @@ Future<void> showProfileAvatarActions(
                     color: Theme.of(sheetContext).colorScheme.error,
                   ),
                 ),
-                onTap: () => Navigator.pop(
-                  sheetContext,
-                  _AvatarSheetAction.removePhoto,
-                ),
+                onTap: () =>
+                    Navigator.pop(sheetContext, _AvatarSheetAction.removePhoto),
               ),
             ListTile(
               leading: const Icon(Icons.close_rounded),
@@ -124,10 +119,7 @@ Future<void> _pickCropUpload(
   }
 
   if (!context.mounted) return;
-  final cropped = await ProfileAvatarCropPage.open(
-    context,
-    imageBytes: raw,
-  );
+  final cropped = await ProfileAvatarCropPage.open(context, imageBytes: raw);
   if (cropped == null || !context.mounted) return;
 
   final service = sl<ProfileAvatarService>();

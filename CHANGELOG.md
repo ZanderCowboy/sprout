@@ -2,6 +2,12 @@
 
 Changes heading to `main`. Newest entries at the top.
 
+## 2026-12-18 — Flutter Web / PWA scaffold (#125)
+
+- Added `sprout_app/web/` with PWA `manifest.json`, branded icons, and a dark `#0F1413` loading screen (icon + “Sprout” + teal spinner; slow/fail states + Reload)
+- `AppConfig` reads optional Firebase web fields (`webAppId`, `authDomain`, `measurementId`); Remote Config and Analytics skip cleanly when web keys are empty
+- Enabled `usePathUrlStrategy()` for clean `go_router` paths; hide avatar camera capture on web; Debug Lens gated off web so Android/iOS stay unchanged
+
 ## 2026-09-28 — Environment page + RC subscriber attributes (#114, #102)
 
 - **#114:** New **Environment** page hosts Debug Lens, bubble toggle, and soft-prompt previews (relocated off main Settings); App version long-press **or** double-tap opens it when `environment_page_enabled` allows (PROD default false; silent no-op when off)

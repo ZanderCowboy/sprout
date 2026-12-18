@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:debug_lens/debug_lens.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -59,7 +58,7 @@ class _SproutAppState extends State<SproutApp> {
     if (!shouldEnableDebugLens()) {
       return;
     }
-    DebugLens.debugLensEnabled = true;
+    SproutDebugLens.enable();
 
     final remoteConfig = sl<RemoteConfigService>();
     if (remoteConfig.isReady) {
@@ -78,10 +77,7 @@ class _SproutAppState extends State<SproutApp> {
           rcMap[entry.key] = value.asString();
         }
       }
-      await DebugLens.instance.setRemoteConfigData(
-        rcMap,
-        sourceLabel: 'Firebase',
-      );
+      await SproutDebugLens.setRemoteConfigData(rcMap, sourceLabel: 'Firebase');
     } on Object {
       // Fail silently if Remote Config is unavailable
     }

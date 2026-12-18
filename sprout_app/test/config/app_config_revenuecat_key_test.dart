@@ -15,6 +15,9 @@ AppConfig configWithKey(String key) {
     firebaseMessagingSenderId: '',
     firebaseProjectId: '',
     firebaseStorageBucket: '',
+    firebaseAuthDomain: '',
+    firebaseMeasurementId: '',
+    firebaseWebAppId: '',
   );
 }
 

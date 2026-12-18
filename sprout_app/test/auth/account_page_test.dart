@@ -54,6 +54,9 @@ void main() {
       firebaseMessagingSenderId: '',
       firebaseProjectId: '',
       firebaseStorageBucket: '',
+      firebaseAuthDomain: '',
+      firebaseMeasurementId: '',
+      firebaseWebAppId: '',
     );
     cubit = AuthCubit(
       authService: AuthServiceImpl(
@@ -81,7 +84,9 @@ void main() {
     }
   });
 
-  testWidgets('shows edit profile and change-email coming soon', (tester) async {
+  testWidgets('shows edit profile and change-email coming soon', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       BlocProvider.value(
         value: cubit,

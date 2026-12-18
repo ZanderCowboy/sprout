@@ -95,14 +95,17 @@ Both JSON files are gitignored but must exist locally (they are listed in `pubsp
     "appId": "",
     "messagingSenderId": "",
     "projectId": "",
-    "storageBucket": ""
+    "storageBucket": "",
+    "authDomain": "",
+    "measurementId": "",
+    "webAppId": ""
   }
 }
 ```
 
 Use `app.stackmint.sprout` for production. `androidApplicationId` documents the Play package for that flavor; RevenueCat still uses `revenueCatAndroidApiKey` (`test_…` / `goog_…`), not the package name.
 
-Copy `apiKey` / `appId` / etc. from the flavor’s `google-services.json` into the gitignored `firebase` object (do **not** commit those values in Dart sources).
+Copy `apiKey` / `appId` / etc. from the flavor’s `google-services.json` into the gitignored `firebase` object (do **not** commit those values in Dart sources). For Flutter Web, also set `webAppId` (and optionally `authDomain` / `measurementId`) from the Firebase Console web app; when those are empty, Remote Config and Analytics skip on web without crashing startup.
 
 To move these files to another machine (they are gitignored), export to **OneDrive Personal**, then import after cloning. Dest is `<OneDrive>/Projects/sprout-local-config`.
 

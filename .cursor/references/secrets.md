@@ -28,7 +28,7 @@ Gitignored files are not in the clone. Copy them to `<OneDrive>/Projects/sprout-
 
 ## Flavor JSON (shape)
 
-See `README.md`. Empty `supabaseUrl`/`supabaseAnonKey` → local-only. Empty `revenueCatAndroidApiKey` → skip Purchases. Empty `googleWebClientId` → hide Google sign-in.
+See `README.md`. Empty `supabaseUrl`/`supabaseAnonKey` → local-only. Empty `revenueCatAndroidApiKey` → skip Purchases. Empty `googleWebClientId` → hide Google sign-in. Empty `firebase.webAppId` (web) → skip Firebase Remote Config / Analytics on web without crashing.
 
 `--dart-define=SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `REVENUECAT_ANDROID_API_KEY` override JSON when non-empty (CI).
 
