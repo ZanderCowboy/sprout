@@ -56,9 +56,8 @@ void main() {
               ),
               GoRoute(
                 path: AppRoute.signIn.path,
-                builder: (context, _) => const Scaffold(
-                  body: Center(child: Text('Sign In')),
-                ),
+                builder: (context, _) =>
+                    const Scaffold(body: Center(child: Text('Sign In'))),
               ),
             ],
           ),

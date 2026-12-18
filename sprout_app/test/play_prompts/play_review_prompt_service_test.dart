@@ -44,6 +44,9 @@ AppConfig _config() => const AppConfig(
   firebaseMessagingSenderId: '',
   firebaseProjectId: '',
   firebaseStorageBucket: '',
+  firebaseAuthDomain: '',
+  firebaseMeasurementId: '',
+  firebaseWebAppId: '',
 );
 
 void main() {

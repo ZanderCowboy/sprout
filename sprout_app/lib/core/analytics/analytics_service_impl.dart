@@ -1,4 +1,5 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:sprout/core/analytics/analytics_service.dart';
@@ -12,6 +13,17 @@ class AnalyticsServiceImpl implements AnalyticsService {
   @override
   Future<void> setup() async {
     try {
+      // Remote Config owns Firebase.initializeApp. When Firebase keys are
+      // omitted (common on web until webAppId is set), skip Analytics quietly.
+      if (Firebase.apps.isEmpty) {
+        _ready = false;
+        if (kDebugMode) {
+          debugPrint(
+            'AnalyticsService.setup: Firebase not initialized; skipping.',
+          );
+        }
+        return;
+      }
       _ready = true;
       if (kDebugMode) {
         debugPrint('AnalyticsService.setup: initialized.');
@@ -25,7 +37,10 @@ class AnalyticsServiceImpl implements AnalyticsService {
   }
 
   @override
-  Future<void> logEvent(String eventName, [Map<String, Object>? parameters]) async {
+  Future<void> logEvent(
+    String eventName, [
+    Map<String, Object>? parameters,
+  ]) async {
     if (!_ready) return;
     try {
       await FirebaseAnalytics.instance.logEvent(
@@ -33,8 +48,12 @@ class AnalyticsServiceImpl implements AnalyticsService {
         parameters: parameters,
       );
       if (kDebugMode) {
-        final paramsStr = parameters?.entries.map((e) => '${e.key}=${e.value}').join(', ') ?? '';
-        final display = paramsStr.isEmpty ? eventName : '$eventName($paramsStr)';
+        final paramsStr =
+            parameters?.entries.map((e) => '${e.key}=${e.value}').join(', ') ??
+            '';
+        final display = paramsStr.isEmpty
+            ? eventName
+            : '$eventName($paramsStr)';
         debugPrint('AnalyticsService: logged $display');
       }
     } on Object catch (e) {

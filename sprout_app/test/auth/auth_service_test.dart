@@ -36,15 +36,10 @@ void main() {
   var pullCalls = 0;
 
   AuthServiceImpl buildAuthService({
-    Future<void> Function(
-      String, {
-      String? email,
-      String? displayName,
-    })? logInPurchases,
-    Future<void> Function({
-      String? email,
-      String? displayName,
-    })? setPurchasesAttributes,
+    Future<void> Function(String, {String? email, String? displayName})?
+    logInPurchases,
+    Future<void> Function({String? email, String? displayName})?
+    setPurchasesAttributes,
     Future<void> Function()? logOutPurchases,
   }) {
     return AuthServiceImpl(
@@ -143,64 +138,65 @@ void main() {
     expect(pullCalls, 1);
   });
 
-  test('verified sign-in syncs RevenueCat identity when callback provided',
-      () async {
-    var logInCalls = 0;
-    String? lastLogInUserId;
+  test(
+    'verified sign-in syncs RevenueCat identity when callback provided',
+    () async {
+      var logInCalls = 0;
+      String? lastLogInUserId;
 
-    String? lastEmail;
-    String? lastDisplayName;
-    final service = buildAuthService(
-      logInPurchases: (userId, {email, displayName}) async {
-        logInCalls++;
-        lastLogInUserId = userId;
-        lastEmail = email;
-        lastDisplayName = displayName;
-      },
-    );
+      String? lastEmail;
+      String? lastDisplayName;
+      final service = buildAuthService(
+        logInPurchases: (userId, {email, displayName}) async {
+          logInCalls++;
+          lastLogInUserId = userId;
+          lastEmail = email;
+          lastDisplayName = displayName;
+        },
+      );
 
-    await service.verifyEmailOtp(
-      email: 'guest@example.com',
-      token: '123456',
-    );
+      await service.verifyEmailOtp(email: 'guest@example.com', token: '123456');
 
-    expect(logInCalls, 1);
-    expect(lastLogInUserId, 'verified-uid');
-    expect(lastEmail, 'guest@example.com');
-    // FakeAuthRepository verify default has no display name.
-    expect(lastDisplayName, isNull);
-  });
+      expect(logInCalls, 1);
+      expect(lastLogInUserId, 'verified-uid');
+      expect(lastEmail, 'guest@example.com');
+      // FakeAuthRepository verify default has no display name.
+      expect(lastDisplayName, isNull);
+    },
+  );
 
-  test('updateDisplayName syncs RevenueCat attributes when callback provided',
-      () async {
-    var setCalls = 0;
-    String? lastEmail;
-    String? lastDisplayName;
+  test(
+    'updateDisplayName syncs RevenueCat attributes when callback provided',
+    () async {
+      var setCalls = 0;
+      String? lastEmail;
+      String? lastDisplayName;
 
-    fakeAuth.setUser(
-      const AuthUser(
-        id: 'verified-uid',
-        email: 'a@b.com',
-        displayName: 'Old',
-        isAnonymous: false,
-      ),
-    );
+      fakeAuth.setUser(
+        const AuthUser(
+          id: 'verified-uid',
+          email: 'a@b.com',
+          displayName: 'Old',
+          isAnonymous: false,
+        ),
+      );
 
-    final service = buildAuthService(
-      setPurchasesAttributes: ({email, displayName}) async {
-        setCalls++;
-        lastEmail = email;
-        lastDisplayName = displayName;
-      },
-    );
+      final service = buildAuthService(
+        setPurchasesAttributes: ({email, displayName}) async {
+          setCalls++;
+          lastEmail = email;
+          lastDisplayName = displayName;
+        },
+      );
 
-    final user = await service.updateDisplayName('Ada');
+      final user = await service.updateDisplayName('Ada');
 
-    expect(user.displayName, 'Ada');
-    expect(setCalls, 1);
-    expect(lastEmail, 'a@b.com');
-    expect(lastDisplayName, 'Ada');
-  });
+      expect(user.displayName, 'Ada');
+      expect(setCalls, 1);
+      expect(lastEmail, 'a@b.com');
+      expect(lastDisplayName, 'Ada');
+    },
+  );
 
   test('verifyEmailOtp with display name updates metadata', () async {
     final user = await authService.verifyEmailOtp(

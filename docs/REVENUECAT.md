@@ -203,7 +203,10 @@ In `sprout_app/assets/config/development.json` and `production.json` (gitignored
     "appId": "",
     "messagingSenderId": "",
     "projectId": "",
-    "storageBucket": ""
+    "storageBucket": "",
+    "authDomain": "",
+    "measurementId": "",
+    "webAppId": ""
   }
 }
 ```

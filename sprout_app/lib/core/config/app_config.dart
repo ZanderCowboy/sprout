@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'package:sprout/core/config/app_environment.dart';
@@ -30,6 +31,9 @@ class AppConfig {
     required this.firebaseMessagingSenderId,
     required this.firebaseProjectId,
     required this.firebaseStorageBucket,
+    required this.firebaseAuthDomain,
+    required this.firebaseMeasurementId,
+    required this.firebaseWebAppId,
   });
 
   final AppEnvironment environment;
@@ -51,6 +55,11 @@ class AppConfig {
   final String firebaseProjectId;
   final String firebaseStorageBucket;
 
+  /// Web Firebase fields from env JSON (`firebase.authDomain` / etc.).
+  final String firebaseAuthDomain;
+  final String firebaseMeasurementId;
+  final String firebaseWebAppId;
+
   bool get isSupabaseConfigured =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 
@@ -63,26 +72,43 @@ class AppConfig {
   bool get isRevenueCatTestStoreKey =>
       revenueCatAndroidApiKey.startsWith('test_');
 
-  bool get isFirebaseConfigured =>
-      firebaseApiKey.isNotEmpty &&
-      firebaseAppId.isNotEmpty &&
-      firebaseMessagingSenderId.isNotEmpty &&
-      firebaseProjectId.isNotEmpty;
+  /// Whether Firebase can be initialized on the current platform.
+  ///
+  /// On web, requires [firebaseWebAppId] (and shared project fields). When web
+  /// keys are omitted/empty, returns false so Remote Config / Analytics skip
+  /// without crashing startup.
+  bool get isFirebaseConfigured {
+    final hasShared =
+        firebaseApiKey.isNotEmpty &&
+        firebaseMessagingSenderId.isNotEmpty &&
+        firebaseProjectId.isNotEmpty;
+    if (!hasShared) return false;
+    if (kIsWeb) {
+      return firebaseWebAppId.isNotEmpty;
+    }
+    return firebaseAppId.isNotEmpty;
+  }
 
   FirebaseOptions toFirebaseOptions() {
     if (!isFirebaseConfigured) {
       throw StateError(
         'Firebase options are not configured. Add a "firebase" object to '
-        'the env JSON (see docs/REVENUECAT.md).',
+        'the env JSON (see docs/REVENUECAT.md). On web, also set '
+        'firebase.webAppId (and optionally authDomain / measurementId).',
       );
     }
     return FirebaseOptions(
       apiKey: firebaseApiKey,
-      appId: firebaseAppId,
+      appId: kIsWeb ? firebaseWebAppId : firebaseAppId,
       messagingSenderId: firebaseMessagingSenderId,
       projectId: firebaseProjectId,
-      storageBucket:
-          firebaseStorageBucket.isEmpty ? null : firebaseStorageBucket,
+      storageBucket: firebaseStorageBucket.isEmpty
+          ? null
+          : firebaseStorageBucket,
+      authDomain: firebaseAuthDomain.isEmpty ? null : firebaseAuthDomain,
+      measurementId: firebaseMeasurementId.isEmpty
+          ? null
+          : firebaseMeasurementId,
     );
   }
 
@@ -90,9 +116,7 @@ class AppConfig {
   void assertValidSupabaseIfConfigured() {
     if (!isSupabaseConfigured) return;
     final uri = Uri.tryParse(supabaseUrl.trim());
-    if (uri == null ||
-        uri.scheme != 'https' ||
-        uri.host.isEmpty) {
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
       throw StateError(
         'Invalid supabaseUrl: "$supabaseUrl". '
         'Expected https://<project-ref>.supabase.co (no trailing path required). '
@@ -172,6 +196,9 @@ class AppConfig {
         firebaseMessagingSenderId: '',
         firebaseProjectId: '',
         firebaseStorageBucket: '',
+        firebaseAuthDomain: '',
+        firebaseMeasurementId: '',
+        firebaseWebAppId: '',
       );
       return AppConfigLoadResult(config: cfg, error: e, stackTrace: st);
     }
@@ -196,6 +223,9 @@ class AppConfig {
       firebaseMessagingSenderId: firebaseMessagingSenderId,
       firebaseProjectId: firebaseProjectId,
       firebaseStorageBucket: firebaseStorageBucket,
+      firebaseAuthDomain: firebaseAuthDomain,
+      firebaseMeasurementId: firebaseMeasurementId,
+      firebaseWebAppId: firebaseWebAppId,
     );
   }
 
@@ -213,7 +243,8 @@ class AppConfig {
           'Create sprout_app/$assetPath with JSON keys supabaseUrl, '
           'supabaseAnonKey, googleWebClientId, androidApplicationId, '
           'revenueCatAndroidApiKey, and optional firebase { apiKey, appId, '
-          'messagingSenderId, projectId, storageBucket } '
+          'messagingSenderId, projectId, storageBucket, authDomain, '
+          'measurementId, webAppId } '
           '(see supabase/README.md and docs/REVENUECAT.md).',
         ),
         st,
@@ -237,8 +268,9 @@ class AppConfig {
     }
 
     final firebase = map['firebase'];
-    final firebaseMap =
-        firebase is Map<String, dynamic> ? firebase : const <String, dynamic>{};
+    final firebaseMap = firebase is Map<String, dynamic>
+        ? firebase
+        : const <String, dynamic>{};
 
     return AppConfig(
       environment: environment,
@@ -256,6 +288,10 @@ class AppConfig {
       firebaseProjectId: (firebaseMap['projectId'] as String?)?.trim() ?? '',
       firebaseStorageBucket:
           (firebaseMap['storageBucket'] as String?)?.trim() ?? '',
+      firebaseAuthDomain: (firebaseMap['authDomain'] as String?)?.trim() ?? '',
+      firebaseMeasurementId:
+          (firebaseMap['measurementId'] as String?)?.trim() ?? '',
+      firebaseWebAppId: (firebaseMap['webAppId'] as String?)?.trim() ?? '',
     );
   }
 }

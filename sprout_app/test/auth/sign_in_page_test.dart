@@ -59,6 +59,9 @@ void main() {
       firebaseMessagingSenderId: '',
       firebaseProjectId: '',
       firebaseStorageBucket: '',
+      firebaseAuthDomain: '',
+      firebaseMeasurementId: '',
+      firebaseWebAppId: '',
     );
     cubit = AuthCubit(
       authService: AuthServiceImpl(
